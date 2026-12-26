@@ -1,0 +1,13 @@
+.cache/
+.work/
+.build/
+.accept.*
+*.app/
+*.zip
+Snapshots/
+snapshots/
+state.json
+monitor.lock
+live/
+offline/
+.DS_Store
