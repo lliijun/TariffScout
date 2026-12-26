@@ -9,6 +9,7 @@ import UserNotifications
         } else {
             Task { @MainActor in
                 do {
+                    if args==["--version"] {print(appVersion.appLabel);exit(0)}
                     if args==["--self-test"] {try selfTest();exit(0)}
                     if args.first=="--search",args.count==4,args[2]=="--data-dir",!args[3].isEmpty {
                         let model=try Monitor(URL(fileURLWithPath:args[3],isDirectory:true))
@@ -18,7 +19,7 @@ import UserNotifications
                     let live=args.first=="--check"
                     let offset=live ? 1:2
                     guard (live || args.first=="--replay"),args.count==offset+2,args[offset]=="--data-dir", !args[offset+1].isEmpty else {
-                        print("Tariff --self-test | --search WORD --data-dir DIR | --check --data-dir DIR | --replay SNAPSHOT_DIR --data-dir DIR\n命令行始终禁用通知。")
+                        print("Tariff --self-test | --version | --help | --search WORD --data-dir DIR | --check --data-dir DIR | --replay SNAPSHOT_DIR --data-dir DIR\n命令行始终禁用通知。")
                         exit(args==["--help"] ? 0:2)
                     }
                     let folder=URL(fileURLWithPath:args[offset+1],isDirectory:true)
@@ -99,6 +100,7 @@ struct Tray:View {
             Button("立即检查"){Task{await m.refresh(true)}}
         }
         Divider()
+        Button(appVersion.appLabel){}.disabled(true)
         Button("退出并停止检查"){NSApp.terminate(nil)}.keyboardShortcut("q")
     }
 }

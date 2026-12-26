@@ -97,7 +97,13 @@ struct Home:View {
                 .font(.title).foregroundStyle(.white).frame(width:44,height:44)
                 .background(LinearGradient(colors:[sea,.cyan],startPoint:.top,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:13))
             VStack(alignment:.leading,spacing:2){
-                Text("资费哨").font(.title.bold())
+                HStack(spacing:8) {
+                    Text("资费哨").font(.title.bold())
+                    Text(appVersion.shortLabel).font(.caption.weight(.semibold)).monospacedDigit()
+                        .foregroundStyle(sea).padding(.horizontal,7).padding(.vertical,2)
+                        .background(sea.opacity(0.12),in:Capsule())
+                        .help(appVersion.fullLabel)
+                }
                 Text("中国联通 · 广州 / 杭州 · 全栏目搜索与巡检").foregroundStyle(.secondary)
             }
             Spacer()

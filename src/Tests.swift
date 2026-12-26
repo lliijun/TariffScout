@@ -184,4 +184,23 @@ func selfTest()throws {
     let legacyCopy=try JSONDecoder().decode(Database.self,from:legacy)
     try require(legacyCopy.rule.name==nil && legacyCopy.rule.price==58 && legacyCopy.rotations==nil && legacyCopy.rotation(cities[0]).summary=="扩展目录待查" && legacyCopy.visitor=="LEGACYID" && legacyCopy.market(cities[0]).active.contains("24GD300307") && legacyCopy.plans.first?.price==999,"v1.0 旧版状态兼容")
     print("PASS v1.1 栏目去重与状态、目录拒绝、轮询栏目批次差量、设为我的资费、名称持久化、旧版兼容")
+
+    // v1.2 版本号格式化与缺省兜底
+    let fullVersion=VersionInfo(["CFBundleShortVersionString":"1.2","CFBundleVersion":"12"])
+    try require(fullVersion.shortVersion=="1.2" && fullVersion.build=="12" && fullVersion.shortLabel=="v1.2" && fullVersion.fullLabel=="v1.2 (12)" && fullVersion.appLabel=="资费哨 v1.2 (12)","版本格式化")
+    let paddedVersion=VersionInfo(["CFBundleShortVersionString":" 1.2\n","CFBundleVersion":" 12 "])
+    try require(paddedVersion.shortVersion=="1.2" && paddedVersion.build=="12" && paddedVersion.fullLabel=="v1.2 (12)","版本空白修剪")
+    let noBuild=VersionInfo(["CFBundleShortVersionString":"1.2"])
+    try require(noBuild.shortLabel=="v1.2" && noBuild.fullLabel=="v1.2" && noBuild.appLabel=="资费哨 v1.2","缺构建号兜底")
+    let noShort=VersionInfo(["CFBundleVersion":"12"])
+    try require(noShort.shortLabel=="版本未知" && noShort.fullLabel=="版本未知 (12)" && noShort.appLabel=="资费哨 版本未知 (12)","缺短版本兜底")
+    let emptyInfo=VersionInfo([:]),nonApp=VersionInfo(nil)
+    try require(emptyInfo.shortLabel=="版本未知" && emptyInfo.fullLabel=="版本未知" && emptyInfo.appLabel=="资费哨 版本未知","缺字段兜底")
+    try require(nonApp==emptyInfo && VersionInfo(["CFBundleShortVersionString":" ","CFBundleVersion":""]).fullLabel=="版本未知","非 .app 环境与空值兜底")
+    if let bundled=Bundle.main.infoDictionary,(bundled["CFBundleShortVersionString"] != nil || bundled["CFBundleVersion"] != nil) {
+        let running=VersionInfo.current()
+        try require(running.shortVersion=="1.2" && running.build=="12" && running.appLabel=="资费哨 v1.2 (12)","应用包版本一致")
+    }
+    try require(!VersionInfo.current().shortLabel.isEmpty && !VersionInfo.current().fullLabel.isEmpty,"当前版本标签非空")
+    print("PASS v1.2 版本号格式化、空白修剪、缺构建/缺字段与非 .app 环境兜底")
 }
